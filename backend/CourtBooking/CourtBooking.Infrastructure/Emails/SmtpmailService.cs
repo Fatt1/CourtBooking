@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Mail;
 using System.Text;
 using CourtBooking.Application.Abstractions.Emails;
+using CourtBooking.Domain;
 using Microsoft.Extensions.Configuration;
 
 namespace CourtBooking.Infrastructure.Emails;

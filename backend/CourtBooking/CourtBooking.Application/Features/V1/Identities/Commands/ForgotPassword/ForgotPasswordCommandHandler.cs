@@ -1,6 +1,7 @@
 using System.Text;
 using CourtBooking.Application.Abstractions.Emails;
 using CourtBooking.Application.Messaging;
+using CourtBooking.Domain;
 using CourtBooking.Domain.Entities.Users;
 using CourtBooking.Domain.Enums;
 using CourtBooking.SharedKernel;

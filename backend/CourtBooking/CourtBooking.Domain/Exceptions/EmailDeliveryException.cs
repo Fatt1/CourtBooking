@@ -1,4 +1,4 @@
-namespace CourtBooking.Application.Abstractions.Emails;
+namespace CourtBooking.Domain;
 
 public sealed class EmailDeliveryException(string message, Exception? innerException = null)
     : Exception(message, innerException);
