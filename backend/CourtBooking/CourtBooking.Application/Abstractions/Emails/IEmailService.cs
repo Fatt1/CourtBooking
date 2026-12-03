@@ -5,6 +5,5 @@ namespace CourtBooking.Application.Abstractions.Emails;
 /// </summary>
 public interface IEmailService
 {
-    Task SendEmailAsync(string toEmail, string message, CancellationToken ct = default);
-
+    Task SendEmailAsync(string toEmail, string subject, string body, CancellationToken ct = default);
 }

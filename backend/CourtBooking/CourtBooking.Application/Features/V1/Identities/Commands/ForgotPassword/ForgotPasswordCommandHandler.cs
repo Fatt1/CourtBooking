@@ -7,6 +7,7 @@ using CourtBooking.SharedKernel;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace CourtBooking.Application.Features.V1.Identities.Commands.ForgotPassword;
@@ -14,6 +15,7 @@ namespace CourtBooking.Application.Features.V1.Identities.Commands.ForgotPasswor
 internal sealed class ForgotPasswordCommandHandler(
     UserManager<ApplicationUser> userManager,
     ILogger<ForgotPasswordCommandHandler> logger,
+    IConfiguration configuration,
     IEmailService emailService) : ICommandHandler<ForgotPasswordCommand>
 {
     public async Task<Result> Handle(ForgotPasswordCommand request, CancellationToken ct)
@@ -43,19 +45,33 @@ internal sealed class ForgotPasswordCommandHandler(
         var urlSafeToken = WebEncoders.Base64UrlEncode(tokenBytes);
 
         // 4. Xây dựng đường link đặt lại mật khẩu riêng biệt cho từng portal (Chủ sân vs Người chơi)
-        string defaultUrl = (user.AccountType == AccountType.CourtOwner)
-            ? "http://localhost:3000/owner/reset-password"
-            : "http://localhost:3000/reset-password";
-
-        var baseUrl = defaultUrl;
-
-        logger.LogInformation("ForgotPassword: Sending reset link to {Email} for account type {AccountType}. Reset URL: {ResetUrl}",
-            user.Email, user.AccountType, baseUrl);
-
-        var resetLink = $"{baseUrl}?email={Uri.EscapeDataString(user.Email!)}&token={urlSafeToken}";
+        var frontendUrl = configuration["Frontend:BaseUrl"] ?? "http://localhost:3000";
+        var resetPath = user.AccountType == AccountType.CourtOwner
+            ? "/owner/reset-password"
+            : "/reset-password";
+        var resetLink = QueryHelpers.AddQueryString(
+            frontendUrl.TrimEnd('/') + resetPath,
+            new Dictionary<string, string?> { ["email"] = user.Email, ["token"] = urlSafeToken });
 
         // 5. Gửi email
-        await emailService.SendEmailAsync(user.Email!, resetLink, ct);
+        const string subject = "[CourtBooking] Yêu cầu đặt lại mật khẩu";
+        var body = $"""
+            Bạn vừa yêu cầu đặt lại mật khẩu cho tài khoản CourtBooking.
+
+            Mở liên kết sau để đặt lại mật khẩu:
+            {resetLink}
+
+            Nếu bạn không gửi yêu cầu này, hãy bỏ qua email.
+            """;
+
+        try
+        {
+            await emailService.SendEmailAsync(user.Email!, subject, body, ct);
+        }
+        catch (EmailDeliveryException ex)
+        {
+            logger.LogError(ex, "Could not send a password reset email.");
+        }
 
         return Result.Success();
     }
