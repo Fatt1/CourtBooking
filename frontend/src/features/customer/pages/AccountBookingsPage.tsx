@@ -433,8 +433,8 @@ function OrderCardItem({
             </Button>
           )}
 
-          {/* 3. Nút Đánh giá (chỉ hiện khi hoàn thành) */}
-          {isCompleted && (
+          {/* 3. Nút Đánh giá (chỉ hiện khi hoàn thành và chưa đánh giá) */}
+          {isCompleted && !order.hasReviewed && (
             <Button
               type="button"
               variant="outline"
@@ -442,7 +442,7 @@ function OrderCardItem({
               className="rounded-xl text-xs font-bold border-border/80 hover:bg-amber-500/10 hover:text-amber-600 px-3.5 py-2 gap-1.5 cursor-pointer"
             >
               <Star className="size-3.5 text-amber-500 fill-amber-500" />
-              <span>{order.hasReviewed ? 'Sửa đánh giá' : 'Đánh giá'}</span>
+              <span>Đánh giá</span>
             </Button>
           )}
 

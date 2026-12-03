@@ -32,11 +32,13 @@ public sealed class GetMatchesHandler(
             .Include(m => m.Participants)
             .AsQueryable();
 
-        // 1. Chỉ hiển thị kèo từ hiện tại và tương lai theo giờ Việt Nam (UTC+7), loại bỏ các ca đã kết thúc trong quá khứ
+        // 1. Chỉ hiển thị kèo có đơn đặt sân đang ở trạng thái Confirmed và chưa kết thúc theo giờ Việt Nam (UTC+7)
         var nowVn = DateTime.UtcNow.AddHours(7);
         var today = DateOnly.FromDateTime(nowVn);
         var currentTime = TimeOnly.FromDateTime(nowVn);
-        query = query.Where(m => m.Date > today || (m.Date == today && m.EndTime >= currentTime));
+        query = query.Where(m =>
+            m.Order.Status == OrderStatus.Confirmed &&
+            (m.Date > today || (m.Date == today && m.EndTime >= currentTime)));
 
         // 2. Lọc theo môn thể thao
         if (request.SportTypeId.HasValue)

@@ -17,6 +17,7 @@ public sealed class JoinMatchCommandHandler(
         var playerId = userContext.UserId;
 
         var match = await dbContext.SocialMatches
+            .Include(m => m.Order)
             .Include(m => m.Participants)
             .FirstOrDefaultAsync(m => m.Id == request.MatchId, cancellationToken);
 
@@ -25,7 +26,20 @@ public sealed class JoinMatchCommandHandler(
             return Result.Failure<Guid>(new NotFoundError("SocialMatch", request.MatchId));
         }
 
-        // 1. Kiểm tra trạng thái kèo
+        // 1. Kiểm tra đơn đặt sân gốc còn hiệu lực (Confirmed) và chưa quá giờ kết thúc
+        if (match.Order != null && match.Order.Status != OrderStatus.Confirmed)
+        {
+            return Result.Failure<Guid>(new ConflictError("Kèo giao lưu này đã kết thúc hoặc đơn đặt sân không còn hiệu lực."));
+        }
+
+        var nowVn = DateTime.UtcNow.AddHours(7);
+        var matchEndDateTime = match.Date.ToDateTime(match.EndTime);
+        if (matchEndDateTime < nowVn)
+        {
+            return Result.Failure<Guid>(new ConflictError("Kèo giao lưu này đã kết thúc, không thể tham gia."));
+        }
+
+        // 2. Kiểm tra trạng thái slot kèo
         if (match.AvailableSlots <= 0)
         {
             return Result.Failure<Guid>(new ConflictError("Kèo giao lưu đã đủ người hoặc không còn nhận thêm thành viên."));
