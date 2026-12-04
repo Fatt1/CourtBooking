@@ -23,6 +23,7 @@ internal sealed class GetExternalLoginsQueryHandler(
         var logins = await userManager.GetLoginsAsync(user);
 
         IReadOnlyList<UserExternalLoginDto> result = logins
+            .Where(l => string.Equals(l.LoginProvider, "Google", StringComparison.OrdinalIgnoreCase))
             .Select(l => new UserExternalLoginDto(l.LoginProvider, l.ProviderDisplayName ?? l.LoginProvider))
             .ToList();
 

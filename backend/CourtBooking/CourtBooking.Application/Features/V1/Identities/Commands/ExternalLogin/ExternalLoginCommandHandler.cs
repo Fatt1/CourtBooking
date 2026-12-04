@@ -20,22 +20,13 @@ internal sealed class ExternalLoginCommandHandler(
 {
     public async Task<Result<LoginResponse>> Handle(ExternalLoginCommand request, CancellationToken cancellationToken)
     {
-        // 1. Xác thực Token từ Google hoặc Facebook
-        var normalizedProvider = request.Provider.Trim().ToLowerInvariant();
-        Result<ExternalAuthUserInfo> verifyResult;
-
-        if (normalizedProvider == "google")
-        {
-            verifyResult = await externalAuthService.VerifyGoogleTokenAsync(request.Token, cancellationToken);
-        }
-        else if (normalizedProvider == "facebook")
-        {
-            verifyResult = await externalAuthService.VerifyFacebookTokenAsync(request.Token, cancellationToken);
-        }
-        else
+        // 1. Xác thực Token từ Google
+        if (!string.Equals(request.Provider?.Trim(), "Google", StringComparison.OrdinalIgnoreCase))
         {
             return Result.Failure<LoginResponse>(new BadError($"Phương thức đăng nhập '{request.Provider}' không được hỗ trợ."));
         }
+
+        var verifyResult = await externalAuthService.VerifyGoogleTokenAsync(request.Token, cancellationToken);
 
         if (verifyResult.IsFailure)
         {

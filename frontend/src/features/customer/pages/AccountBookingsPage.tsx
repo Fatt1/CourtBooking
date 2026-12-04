@@ -1102,7 +1102,7 @@ export function AccountBookingsPage() {
                   </div>
                 </div>
 
-                {/* Khối liên kết tài khoản Google & Facebook */}
+                {/* Khối liên kết tài khoản Google */}
                 <div className="pt-2">
                   <SocialAccountLinkingSection />
                 </div>

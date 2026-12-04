@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useExternalLoginMutation } from '@/api/auth';
 import { getApiErrorMessage } from '@/types/api';
-import { loginWithFacebook, renderGoogleButton } from '@/lib/socialAuth';
+import { renderGoogleButton } from '@/lib/socialAuth';
 
 interface SocialAuthSectionProps {
   mode?: 'login' | 'register';
@@ -15,21 +15,19 @@ interface SocialAuthSectionProps {
 export function SocialAuthSection({ mode = 'login', redirectUrl }: SocialAuthSectionProps) {
   const navigate = useNavigate();
   const googleBtnRef = useRef<HTMLDivElement>(null);
-  const [isFacebookLoading, setIsFacebookLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const { mutateAsync: externalLogin } = useExternalLoginMutation();
 
-  const handleExternalSuccess = async (provider: 'Google' | 'Facebook', token: string) => {
+  const handleGoogleSuccess = async (token: string) => {
     try {
-      if (provider === 'Google') setIsGoogleLoading(true);
-      if (provider === 'Facebook') setIsFacebookLoading(true);
+      setIsGoogleLoading(true);
 
-      await externalLogin({ provider, token });
+      await externalLogin({ provider: 'Google', token });
       toast.success(
         mode === 'register'
-          ? `Đăng ký và liên kết ${provider} thành công!`
-          : `Đăng nhập bằng ${provider} thành công!`
+          ? `Đăng ký và liên kết Google thành công!`
+          : `Đăng nhập bằng Google thành công!`
       );
 
       const searchParams = new URLSearchParams(window.location.search);
@@ -39,12 +37,11 @@ export function SocialAuthSection({ mode = 'login', redirectUrl }: SocialAuthSec
       toast.error(
         getApiErrorMessage(
           err,
-          `Đăng nhập bằng ${provider} thất bại. Vui lòng thử lại sau!`
+          `Đăng nhập bằng Google thất bại. Vui lòng thử lại sau!`
         )
       );
     } finally {
       setIsGoogleLoading(false);
-      setIsFacebookLoading(false);
     }
   };
 
@@ -61,7 +58,7 @@ export function SocialAuthSection({ mode = 'login', redirectUrl }: SocialAuthSec
       googleBtnRef.current,
       (idToken) => {
         if (isMounted) {
-          handleExternalSuccess('Google', idToken);
+          handleGoogleSuccess(idToken);
         }
       },
       {
@@ -79,19 +76,6 @@ export function SocialAuthSection({ mode = 'login', redirectUrl }: SocialAuthSec
     };
   }, [mode]);
 
-  const handleFacebookLogin = async () => {
-    try {
-      setIsFacebookLoading(true);
-      const accessToken = await loginWithFacebook();
-      await handleExternalSuccess('Facebook', accessToken);
-    } catch (err: any) {
-      toast.error(err?.message || 'Đăng nhập Facebook không thành công.');
-      setIsFacebookLoading(false);
-    }
-  };
-
-  const isPending = isGoogleLoading || isFacebookLoading;
-
   return (
     <div className="space-y-4 pt-1">
       <div className="relative">
@@ -105,7 +89,7 @@ export function SocialAuthSection({ mode = 'login', redirectUrl }: SocialAuthSec
         </div>
       </div>
 
-      <div className="space-y-2.5">
+      <div className="min-w-0">
         {/* Nút Google chuẩn từ Google Identity Services - căn giữa tuyệt đối */}
         <div className="w-full flex justify-center items-center min-h-[44px]">
           {isGoogleLoading ? (
@@ -126,29 +110,6 @@ export function SocialAuthSection({ mode = 'login', redirectUrl }: SocialAuthSec
           )}
         </div>
 
-        {/* Nút Facebook Custom chuẩn phong cách */}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleFacebookLogin}
-          disabled={isPending}
-          className="w-full h-11 rounded-xl border-border/80 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 font-semibold text-xs transition-colors cursor-pointer shadow-xs gap-2.5"
-        >
-          {isFacebookLoading ? (
-            <Loader2 className="size-4 animate-spin text-[#1877F2]" />
-          ) : (
-            <svg
-              className="size-4 text-[#1877F2] fill-current"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-            </svg>
-          )}
-          <span>
-            {mode === 'register' ? 'Đăng ký với Facebook' : 'Tiếp tục với Facebook'}
-          </span>
-        </Button>
       </div>
     </div>
   );

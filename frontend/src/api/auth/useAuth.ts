@@ -360,7 +360,7 @@ export function useAdminLogoutMutation() {
 }
 
 export interface ExternalLoginPayload {
-  provider: 'Google' | 'Facebook' | string;
+  provider: 'Google';
   token: string;
 }
 
@@ -370,7 +370,7 @@ export interface UserExternalLoginDto {
 }
 
 /**
- * Hook Mutation đăng nhập / đăng ký nhanh bằng Google hoặc Facebook
+ * Hook Mutation đăng nhập / đăng ký nhanh bằng Google
  */
 export function useExternalLoginMutation() {
   const { setCredentials } = useAuthStore();
@@ -417,7 +417,7 @@ export function useExternalLoginsQuery(enabled = true) {
 }
 
 /**
- * Hook Mutation liên kết tài khoản Google hoặc Facebook cho người dùng hiện tại
+ * Hook Mutation liên kết tài khoản Google cho người dùng hiện tại
  */
 export function useLinkExternalLoginMutation() {
   const queryClient = useQueryClient();
@@ -437,7 +437,7 @@ export function useLinkExternalLoginMutation() {
 }
 
 /**
- * Hook Mutation hủy liên kết tài khoản Google hoặc Facebook
+ * Hook Mutation hủy liên kết tài khoản Google
  */
 export function useUnlinkExternalLoginMutation() {
   const queryClient = useQueryClient();

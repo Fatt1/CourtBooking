@@ -419,7 +419,7 @@ public sealed class IdentityEndpoints : IEndpointGroup
             .WithTags(IdentityTag)
             .Produces(StatusCodes.Status200OK);
 
-        // 9. POST /api/v1/identity/external-login — Đăng nhập / Đăng ký nhanh qua Google hoặc Facebook
+        // 9. POST /api/v1/identity/external-login — Đăng nhập / Đăng ký nhanh qua Google
         group.MapPost("/external-login", async (
                 [FromBody] ExternalLoginRequest request,
                 ISender sender,
@@ -434,8 +434,8 @@ public sealed class IdentityEndpoints : IEndpointGroup
         })
             .AllowAnonymous()
             .WithName("PlayerExternalLogin")
-            .WithSummary("Đăng nhập bằng tài khoản Google hoặc Facebook")
-            .WithDescription("Xác thực ID Token (Google) hoặc Access Token (Facebook) và cấp JWT Token đăng nhập.")
+            .WithSummary("Đăng nhập bằng tài khoản Google")
+            .WithDescription("Xác thực ID Token của Google và cấp JWT Token đăng nhập.")
             .WithTags(IdentityTag)
             .Produces<LoginResponse>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -468,7 +468,7 @@ public sealed class IdentityEndpoints : IEndpointGroup
         })
             .RequireAuthorization()
             .WithName("LinkExternalLogin")
-            .WithSummary("Liên kết tài khoản Google hoặc Facebook vào người dùng hiện tại")
+            .WithSummary("Liên kết tài khoản Google vào người dùng hiện tại")
             .WithTags(IdentityTag)
             .Produces(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -487,7 +487,7 @@ public sealed class IdentityEndpoints : IEndpointGroup
         })
             .RequireAuthorization()
             .WithName("UnlinkExternalLogin")
-            .WithSummary("Hủy liên kết tài khoản Google hoặc Facebook")
+            .WithSummary("Hủy liên kết tài khoản Google")
             .WithTags(IdentityTag)
             .Produces(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status400BadRequest)

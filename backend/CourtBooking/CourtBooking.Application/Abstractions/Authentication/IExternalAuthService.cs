@@ -13,5 +13,4 @@ public record ExternalAuthUserInfo(
 public interface IExternalAuthService
 {
     Task<Result<ExternalAuthUserInfo>> VerifyGoogleTokenAsync(string idToken, CancellationToken cancellationToken = default);
-    Task<Result<ExternalAuthUserInfo>> VerifyFacebookTokenAsync(string accessToken, CancellationToken cancellationToken = default);
 }
