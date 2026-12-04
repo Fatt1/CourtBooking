@@ -68,7 +68,7 @@ public sealed record UpdatePlayerProfileRequest(
     DateOnly? DateOfBirth);
 
 /// <summary>
-/// DTO yêu cầu đăng nhập bằng tài khoản mạng xã hội (Google / Facebook)
+/// DTO yêu cầu đăng nhập bằng tài khoản Google
 /// </summary>
 public sealed record ExternalLoginRequest(
     string Provider,

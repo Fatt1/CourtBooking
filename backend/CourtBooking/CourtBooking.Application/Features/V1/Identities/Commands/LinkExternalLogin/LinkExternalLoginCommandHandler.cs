@@ -20,21 +20,12 @@ internal sealed class LinkExternalLoginCommandHandler(
             return Result.Failure(new NotFoundError(nameof(ApplicationUser), currentUserId));
         }
 
-        var normalizedProvider = request.Provider.Trim().ToLowerInvariant();
-        Result<ExternalAuthUserInfo> verifyResult;
-
-        if (normalizedProvider == "google")
-        {
-            verifyResult = await externalAuthService.VerifyGoogleTokenAsync(request.Token, cancellationToken);
-        }
-        else if (normalizedProvider == "facebook")
-        {
-            verifyResult = await externalAuthService.VerifyFacebookTokenAsync(request.Token, cancellationToken);
-        }
-        else
+        if (!string.Equals(request.Provider?.Trim(), "Google", StringComparison.OrdinalIgnoreCase))
         {
             return Result.Failure(new BadError($"Phương thức '{request.Provider}' không được hỗ trợ."));
         }
+
+        var verifyResult = await externalAuthService.VerifyGoogleTokenAsync(request.Token, cancellationToken);
 
         if (verifyResult.IsFailure)
         {

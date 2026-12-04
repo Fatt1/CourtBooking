@@ -19,7 +19,9 @@ internal sealed class UnlinkExternalLoginCommandHandler(
             return Result.Failure(new NotFoundError(nameof(ApplicationUser), currentUserId));
         }
 
-        var logins = await userManager.GetLoginsAsync(user);
+        var logins = (await userManager.GetLoginsAsync(user))
+            .Where(l => string.Equals(l.LoginProvider, "Google", StringComparison.OrdinalIgnoreCase))
+            .ToList();
         var targetLogin = logins.FirstOrDefault(l =>
             string.Equals(l.LoginProvider, request.Provider, StringComparison.OrdinalIgnoreCase));
 

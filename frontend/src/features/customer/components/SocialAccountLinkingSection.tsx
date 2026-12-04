@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, CheckCircle2, Link2, Unlink2, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Loader2, CheckCircle2, Unlink2, ShieldCheck, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -16,15 +16,14 @@ import {
   useUnlinkExternalLoginMutation,
 } from '@/api/auth';
 import { getApiErrorMessage } from '@/types/api';
-import { loginWithFacebook, renderGoogleButton } from '@/lib/socialAuth';
+import { renderGoogleButton } from '@/lib/socialAuth';
 
 export function SocialAccountLinkingSection() {
   const { data: linkedProviders, isLoading, refetch } = useExternalLoginsQuery();
-  const { mutateAsync: linkExternal, isPending: isLinking } = useLinkExternalLoginMutation();
+  const { mutateAsync: linkExternal } = useLinkExternalLoginMutation();
   const { mutateAsync: unlinkExternal, isPending: isUnlinking } = useUnlinkExternalLoginMutation();
 
   const [confirmProvider, setConfirmProvider] = useState<string | null>(null);
-  const [isFacebookConnecting, setIsFacebookConnecting] = useState(false);
   const [isGoogleConnecting, setIsGoogleConnecting] = useState(false);
 
   const googleContainerRef = useRef<HTMLDivElement>(null);
@@ -32,10 +31,6 @@ export function SocialAccountLinkingSection() {
   const isGoogleLinked = linkedProviders?.some(
     (p) => p.provider.toLowerCase() === 'google'
   );
-  const isFacebookLinked = linkedProviders?.some(
-    (p) => p.provider.toLowerCase() === 'facebook'
-  );
-
   // Khởi tạo nút Google liên kết khi tài khoản chưa liên kết Google
   useEffect(() => {
     if (isGoogleLinked || !googleContainerRef.current) return;
@@ -73,20 +68,6 @@ export function SocialAccountLinkingSection() {
     };
   }, [isGoogleLinked, linkExternal, refetch]);
 
-  const handleLinkFacebook = async () => {
-    try {
-      setIsFacebookConnecting(true);
-      const accessToken = await loginWithFacebook();
-      await linkExternal({ provider: 'Facebook', token: accessToken });
-      toast.success('Liên kết tài khoản Facebook thành công!');
-      refetch();
-    } catch (err: any) {
-      toast.error(err?.message || 'Liên kết Facebook thất bại.');
-    } finally {
-      setIsFacebookConnecting(false);
-    }
-  };
-
   const handleConfirmUnlink = async () => {
     if (!confirmProvider) return;
     try {
@@ -115,7 +96,7 @@ export function SocialAccountLinkingSection() {
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Liên kết tài khoản Google hoặc Facebook để đăng nhập nhanh chóng chỉ với 1 click.
+            Liên kết tài khoản Google để đăng nhập nhanh.
           </p>
         </div>
       </div>
@@ -126,7 +107,7 @@ export function SocialAccountLinkingSection() {
           <span className="text-xs font-semibold">Đang tải danh sách liên kết...</span>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid">
           {/* Card Google */}
           <div className="p-5 rounded-xl border border-border/70 bg-muted/20 flex flex-col justify-between gap-4 transition-all hover:border-border hover:shadow-xs">
             <div className="flex items-start justify-between gap-3">
@@ -202,68 +183,6 @@ export function SocialAccountLinkingSection() {
             </div>
           </div>
 
-          {/* Card Facebook */}
-          <div className="p-5 rounded-xl border border-border/70 bg-muted/20 flex flex-col justify-between gap-4 transition-all hover:border-border hover:shadow-xs">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="size-11 rounded-xl bg-white dark:bg-zinc-900 border border-border/60 flex items-center justify-center shadow-xs shrink-0">
-                  <svg className="size-5 text-[#1877F2] fill-current" viewBox="0 0 24 24">
-                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                  </svg>
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm text-foreground">Tài khoản Facebook</h4>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {isFacebookLinked
-                      ? 'Đã liên kết thành công với tài khoản này'
-                      : 'Chưa liên kết tài khoản Facebook'}
-                  </p>
-                </div>
-              </div>
-
-              {isFacebookLinked ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#397B48]/15 text-[#397B48] shrink-0">
-                  <CheckCircle2 className="size-3" />
-                  Đã kết nối
-                </span>
-              ) : (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-muted text-muted-foreground shrink-0">
-                  Chưa kết nối
-                </span>
-              )}
-            </div>
-
-            <div className="pt-2 border-t border-border/40 flex items-center justify-end">
-              {isFacebookLinked ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setConfirmProvider('Facebook')}
-                  className="rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 text-xs font-bold gap-1.5 h-8 px-3 cursor-pointer"
-                >
-                  <Unlink2 className="size-3.5" />
-                  <span>Hủy liên kết</span>
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={handleLinkFacebook}
-                  disabled={isFacebookConnecting || isLinking}
-                  className="rounded-xl border-border/80 text-foreground hover:bg-muted font-bold text-xs h-8 px-3.5 cursor-pointer gap-1.5"
-                >
-                  {isFacebookConnecting ? (
-                    <Loader2 className="size-3.5 animate-spin text-[#1877F2]" />
-                  ) : (
-                    <Link2 className="size-3.5 text-[#1877F2]" />
-                  )}
-                  <span>{isFacebookConnecting ? 'Đang kết nối...' : 'Liên kết Facebook'}</span>
-                </Button>
-              )}
-            </div>
-          </div>
         </div>
       )}
 

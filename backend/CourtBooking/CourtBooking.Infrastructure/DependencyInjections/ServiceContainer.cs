@@ -37,7 +37,7 @@ public static class ServiceContainer
 
         services.AddOptions<ExternalAuthOptions>()
             .BindConfiguration(ExternalAuthOptions.SectionName);
-        services.AddHttpClient<IExternalAuthService, ExternalAuthService>();
+        services.AddScoped<IExternalAuthService, ExternalAuthService>();
 
         // ── Background Jobs ──────────────────────────────────────────
         services.AddHostedService<CleanUpImagesBackgroundService>();
