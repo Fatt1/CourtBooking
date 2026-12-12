@@ -31,6 +31,7 @@ public sealed record BranchRevenueItemDto(
     string BranchName,
     decimal CourtRevenue,
     decimal ServiceRevenue,
+    decimal EventRevenue,
     decimal TotalRevenue,
     int TotalBookings);
 
