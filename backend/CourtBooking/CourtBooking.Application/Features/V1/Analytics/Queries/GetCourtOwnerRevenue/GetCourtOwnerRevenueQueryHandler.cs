@@ -219,6 +219,7 @@ internal sealed class GetCourtOwnerRevenueQueryHandler(
             .Select(t => new
             {
                 t.Id,
+                BranchId = t.Event.Order.BranchId,
                 t.Price,
                 t.Quantity
             })
@@ -246,11 +247,13 @@ internal sealed class GetCourtOwnerRevenueQueryHandler(
         {
             var bTx = transactionRecords.Where(t => t.BranchId == b.Id).ToList();
             var bRetailOrders = retailOrders.Where(ro => ro.BranchId == b.Id).ToList();
+            var bEventTickets = eventTickets.Where(t => t.BranchId == b.Id).ToList();
             var bAllOrders = orders.Where(o => o.BranchId == b.Id).ToList();
 
             var bCourtRevenue = bTx.Sum(t => t.NetAmount);
             var bServiceRevenue = bRetailOrders.Sum(ro => ro.TotalAmount);
-            var bTotalRevenue = bCourtRevenue + bServiceRevenue;
+            var bEventRevenue = bEventTickets.Sum(t => t.Price * t.Quantity);
+            var bTotalRevenue = bCourtRevenue + bServiceRevenue + bEventRevenue;
             var bTotalBookings = bAllOrders.Count;
 
             return new BranchRevenueItemDto(
@@ -258,6 +261,7 @@ internal sealed class GetCourtOwnerRevenueQueryHandler(
                 b.Name,
                 bCourtRevenue,
                 bServiceRevenue,
+                bEventRevenue,
                 bTotalRevenue,
                 bTotalBookings);
         }).OrderByDescending(b => b.TotalRevenue).ToList();

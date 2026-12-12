@@ -10,6 +10,7 @@ export interface BranchRevenueItemDto {
   branchName: string;
   courtRevenue: number;
   serviceRevenue: number;
+  eventRevenue?: number;
   totalRevenue: number;
   totalBookings: number;
   TotalBookings?: number;

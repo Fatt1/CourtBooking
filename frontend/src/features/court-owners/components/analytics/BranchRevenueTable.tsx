@@ -59,6 +59,7 @@ export function BranchRevenueTable({
                 <th className="py-3 px-4 font-semibold">Chi nhánh</th>
                 <th className="py-3 px-4 font-semibold text-right">Doanh thu tiền sân</th>
                 <th className="py-3 px-4 font-semibold text-right">Dịch vụ & POS</th>
+                <th className="py-3 px-4 font-semibold text-right">Vé sự kiện</th>
                 <th className="py-3 px-4 font-semibold text-right">Tổng doanh thu</th>
                 <th className="py-3 px-4 font-semibold text-center">Lượt đơn</th>
                 <th className="py-3 px-4 font-semibold w-40">Tỷ trọng đóng góp</th>
@@ -91,6 +92,9 @@ export function BranchRevenueTable({
                     </td>
                     <td className="py-3.5 px-4 text-right text-muted-foreground font-mono">
                       {formatVND(b.serviceRevenue)}
+                    </td>
+                    <td className="py-3.5 px-4 text-right text-muted-foreground font-mono">
+                      {formatVND(b.eventRevenue ?? 0)}
                     </td>
                     <td className="py-3.5 px-4 text-right font-bold text-[#a3e635] font-mono">
                       {formatVND(b.totalRevenue)}
